@@ -170,11 +170,7 @@ const Home = () => {
       {/* Category Tiles */}
       <section style={{ marginBottom: '50px' }}>
         <h2 style={{ fontSize: '24px', marginBottom: '24px' }}>Shop by Category</h2>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
-          gap: '20px'
-        }}>
+        <div className="home-categories-grid">
           {categories.map((cat) => {
             // Map icons based on slug
             const iconMap = {

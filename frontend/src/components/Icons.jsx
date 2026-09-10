@@ -156,24 +156,21 @@ export const TabletIcon = ({ size = 24, ...props }) => (
   </svg>
 );
 
-export const LogoIcon = ({ size = 24, ...props }) => (
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
+export const LogoIcon = ({ size = 26, className = '', style = {}, ...props }) => (
+  <img 
+    src="/logo-icon.png" 
+    alt="ElectroStore Logo Mark" 
     width={size} 
     height={size} 
-    viewBox="0 0 32 32" 
-    fill="none" 
-    {...props}
-  >
-    <defs>
-      <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="var(--primary-accent, #2E5EFF)" />
-        <stop offset="100%" stopColor="var(--secondary-accent, #17B8A6)" />
-      </linearGradient>
-    </defs>
-    <path d="M16 2L3 9.5v13L16 30l13-7.5v-13L16 2z" fill="url(#logoGrad)" />
-    <path d="M17 8l-7 8h6l-2 8 8-9h-6l1-7z" fill="#FFFFFF" />
-  </svg>
+    className={`logo-icon-img ${className}`.trim()}
+    style={{ 
+      objectFit: 'contain', 
+      display: 'inline-block', 
+      verticalAlign: 'middle',
+      ...style 
+    }} 
+    {...props} 
+  />
 );
 
 export const EyeIcon = ({ size = 20, ...props }) => (

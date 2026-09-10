@@ -33,6 +33,7 @@ const Catalog = () => {
   const [minRatingInput, setMinRatingInput] = useState(minRatingFilter);
   const [inStockInput, setInStockInput] = useState(inStockFilter);
   const [onSaleInput, setOnSaleInput] = useState(onSaleFilter);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     // Sync input states when url params change
@@ -161,9 +162,21 @@ const Catalog = () => {
         </div>
       </div>
 
+      {/* Mobile/Tablet Filter Drawer Toggle Button */}
+      <button 
+        type="button" 
+        className="mobile-filter-toggle-btn"
+        onClick={() => setMobileFiltersOpen(o => !o)}
+      >
+        <span>⚙️ Filter & Sort Options</span>
+        <span style={{ fontSize: '13px', color: 'var(--primary-accent)' }}>
+          {mobileFiltersOpen ? '▲ Hide Filters' : '▼ Show Filters'}
+        </span>
+      </button>
+
       <div className="catalog-grid">
         {/* Filters Sidebar */}
-        <aside className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <aside className={`card catalog-filters-sidebar${mobileFiltersOpen ? ' open' : ''}`} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
             <h3 style={{ fontSize: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px', marginBottom: '12px' }}>
               Categories
@@ -316,7 +329,7 @@ const Catalog = () => {
             </div>
           ) : (
             <>
-              <div className="products-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+              <div className="products-grid">
                 {products.map((product) => {
                   const discountPrice = product.price * (1 - product.discount_percent / 100);
                   

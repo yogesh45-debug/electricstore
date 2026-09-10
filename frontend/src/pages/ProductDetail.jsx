@@ -245,20 +245,20 @@ const ProductDetail = () => {
               src={selectedImage || 'https://via.placeholder.com/500x400'}
               alt={product.name}
               onClick={() => setLightboxImage(selectedImage || product?.image_url)}
-              style={{ width: '100%', maxHeight: '450px', objectFit: 'contain', borderRadius: '8px', transition: 'all 0.3s ease', cursor: 'zoom-in' }}
+              style={{ width: '100%', maxHeight: 'min(450px, 50vh)', objectFit: 'contain', borderRadius: '8px', transition: 'all 0.3s ease', cursor: 'zoom-in' }}
             />
           </div>
 
           {/* Thumbnails Gallery */}
           <div>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
               {galleryImages.map((imgUrl, index) => (
                 <div
                   key={index}
                   onClick={() => setSelectedImage(imgUrl)}
                   style={{
-                    width: '76px',
-                    height: '76px',
+                    width: 'clamp(56px, 15vw, 76px)',
+                    height: 'clamp(56px, 15vw, 76px)',
                     border: selectedImage === imgUrl ? '2px solid var(--color-warning)' : '1px solid var(--border-color)',
                     borderRadius: '6px',
                     padding: '4px',
@@ -316,8 +316,8 @@ const ProductDetail = () => {
         {/* Right: Product Meta & Purchase */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <div>
-            <span className="product-brand" style={{ fontSize: '14px' }}>{product.brand}</span>
-            <h1 style={{ fontSize: '32px', marginBottom: '8px', lineHeight: '1.2' }}>{product.name}</h1>
+            <span className="product-brand" style={{ fontSize: '13px' }}>{product.brand}</span>
+            <h1 style={{ fontSize: 'clamp(20px, 4vw, 32px)', marginBottom: '8px', lineHeight: '1.2' }}>{product.name}</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <span style={{ color: 'var(--color-warning)', fontWeight: 700, fontSize: '15px' }}>
                 ⭐ {product.rating.toFixed(1)}
@@ -327,21 +327,21 @@ const ProductDetail = () => {
           </div>
 
           <div className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
               {product.discount_percent > 0 ? (
                 <>
-                  <span className="discounted-price" style={{ fontSize: '28px' }}>
+                  <span className="discounted-price" style={{ fontSize: 'clamp(22px, 5vw, 28px)' }}>
                     ₹{discountPrice.toFixed(2)}
                   </span>
-                  <span className="original-price" style={{ fontSize: '18px' }}>
+                  <span className="original-price" style={{ fontSize: 'clamp(14px, 3.5vw, 18px)' }}>
                     ₹{product.price.toFixed(2)}
                   </span>
-                  <span className="badge badge-danger" style={{ backgroundColor: 'var(--deal-accent)', color: '#FFFFFF' }}>
+                  <span className="badge badge-danger" style={{ backgroundColor: 'var(--deal-accent)', color: '#FFFFFF', whiteSpace: 'nowrap' }}>
                     -{product.discount_percent}% DEAL
                   </span>
                 </>
               ) : (
-                <span className="discounted-price" style={{ fontSize: '28px' }}>
+                <span className="discounted-price" style={{ fontSize: 'clamp(22px, 5vw, 28px)' }}>
                   ₹{product.price.toFixed(2)}
                 </span>
               )}
@@ -473,16 +473,29 @@ const ProductDetail = () => {
               padding: '16px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '12px'
+              gap: '12px',
+              maxWidth: '100%',
+              boxSizing: 'border-box',
+              overflow: 'hidden'
             }}>
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#92400E', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 🏷️ Available Bank Offers
               </h3>
-              <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '6px' }}>
+              <div style={{
+                display: 'flex',
+                gap: '12px',
+                overflowX: 'auto',
+                paddingBottom: '8px',
+                maxWidth: '100%',
+                width: '100%',
+                boxSizing: 'border-box',
+                WebkitOverflowScrolling: 'touch'
+              }}>
                 {bankOffers.map(offer => (
                   <div key={offer.id} style={{
-                    minWidth: '220px',
+                    minWidth: 'clamp(180px, 60vw, 240px)',
                     maxWidth: '240px',
+                    flexShrink: 0,
                     backgroundColor: '#FFFFFF',
                     border: '1px solid #FDE68A',
                     borderRadius: '6px',
@@ -548,17 +561,19 @@ const ProductDetail = () => {
           Technical Specifications
         </h2>
         {product.specs && Object.keys(product.specs).length > 0 ? (
-          <div className="table-responsive card" style={{ padding: 0, overflow: 'hidden' }}>
-            <table className="table">
-              <tbody>
-                {Object.entries(product.specs).map(([key, val]) => (
-                  <tr key={key}>
-                    <td style={{ fontWeight: 600, width: '200px', backgroundColor: '#F8FAFC' }}>{key}</td>
-                    <td className="tech-text" style={{ fontStyle: 'normal' }}>{val}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="table-responsive">
+              <table className="table spec-table">
+                <tbody>
+                  {Object.entries(product.specs).map(([key, val]) => (
+                    <tr key={key}>
+                      <td className="spec-key">{key}</td>
+                      <td className="spec-val tech-text">{val}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         ) : (
           <p style={{ color: 'var(--text-secondary)' }}>No specifications provided.</p>
@@ -571,43 +586,12 @@ const ProductDetail = () => {
           <h2 style={{ fontSize: '20px', marginBottom: '20px', borderBottom: '2px solid var(--border-color)', paddingBottom: '8px' }}>
             Product Gallery
           </h2>
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', 
-            gap: '20px',
-            backgroundColor: 'var(--surface-color)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-            boxShadow: 'var(--shadow-sm)',
-            border: '1px solid var(--border-color)'
-          }}>
+          <div className="product-gallery-grid">
             {galleryImages.map((imgUrl, index) => (
               <div 
                 key={index}
+                className="product-gallery-item"
                 onClick={() => setLightboxImage(imgUrl)}
-                style={{
-                  height: '220px',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-sm)',
-                  overflow: 'hidden',
-                  cursor: 'zoom-in',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#FFFFFF',
-                  padding: '12px',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-4px)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-                  e.currentTarget.style.borderColor = 'var(--text-secondary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
-                  e.currentTarget.style.borderColor = 'var(--border-color)';
-                }}
               >
                 <img 
                   src={imgUrl} 

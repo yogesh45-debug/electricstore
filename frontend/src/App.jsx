@@ -15,8 +15,7 @@ import {
   OrdersIcon,
   OffersIcon,
   AdsIcon,
-  LogoIcon,
-  GitHubIcon
+  LogoIcon
 } from './components/Icons';
 
 // Pages imports
@@ -123,7 +122,11 @@ const LayoutWrapper = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchMobileQuery]);
 
-  // Close dropdown when clicking outside
+  // Close dropdowns and mobile menu when clicking outside or navigating
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
@@ -151,6 +154,7 @@ const LayoutWrapper = () => {
   // Hide standard header/footer for Admin pages (which have their own dashboard layout)
   const isAdminPage = location.pathname.startsWith('/admin');
   const showAdminHeader = isAdminPage || (user && user.role === 'admin');
+  const isLoginPage = location.pathname === '/login' || location.pathname === '/login/';
 
   return (
     <div className="app-container">
@@ -160,30 +164,33 @@ const LayoutWrapper = () => {
         <div className="bg-blob blob-2"></div>
       </div>
 
-      {!isAdminPage && (
+      {!isAdminPage && !isLoginPage && (
         <header className="main-header" style={{ backgroundColor: showAdminHeader ? '#0B132B' : 'var(--header-bg)' }}>
           <div className="header-container" style={{ position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {/* Hamburger menu button for mobile */}
-              <button
-                className="mobile-menu-btn"
-                onClick={() => setMobileMenuOpen(o => !o)}
-                aria-label="Toggle menu"
-              >
-                ☰
-              </button>
+              {!isLoginPage && (
+                <button
+                  className="mobile-menu-btn"
+                  onClick={() => setMobileMenuOpen(o => !o)}
+                  aria-label="Toggle menu"
+                >
+                  ☰
+                </button>
+              )}
 
-              <Link to={user && user.role === 'admin' ? "/admin" : "/"} className="logo">
-                <LogoIcon size={26} />
-                <span>
-                  Electro<span className="logo-highlight" style={{ color: showAdminHeader ? '#17B8A6' : 'var(--primary-accent)' }}>Store</span>
-                </span>
-                {showAdminHeader && <span style={{ fontSize: '12px', verticalAlign: 'middle', marginLeft: '8px', color: '#94A3B8' }}>CONTROL PANEL</span>}
+              <Link to={user && user.role === 'admin' ? "/admin" : "/"} className="logo" aria-label="ElectroStore Home">
+                <img
+                  src="/logo-dark.png"
+                  alt="ElectroStore"
+                  className="brand-logo-img"
+                />
+                {showAdminHeader && <span className="admin-badge-pill" style={{ fontSize: '11px', verticalAlign: 'middle', marginLeft: '6px' }}>CONTROL PANEL</span>}
               </Link>
             </div>
 
             {/* Center: Public Search Bar (Desktop Only via CSS class) */}
-            {!isAdminPage && (!user || user.role !== 'admin') && (
+            {!isAdminPage && !isLoginPage && (!user || user.role !== 'admin') && (
               <div ref={searchRef} className="header-search-center">
                 <form 
                   onSubmit={(e) => {
@@ -300,35 +307,24 @@ const LayoutWrapper = () => {
             )}
 
             {/* Collapsible Mobile Navigation Drawer */}
-            {mobileMenuOpen && (
+            {mobileMenuOpen && !isLoginPage && (
               <div className="mobile-nav-menu">
                 <ul className="mobile-nav-links">
                   {user && user.role === 'admin' ? (
                     <>
-                      <li><Link to="/admin">Dashboard</Link></li>
-                      <li><Link to="/admin/products">Products</Link></li>
-                      <li><Link to="/admin/orders">Orders</Link></li>
-                      <li><Link to="/admin/offers">Offers</Link></li>
-                      <li><Link to="/admin/advertisements">Ads</Link></li>
+                      <li><Link to="/admin" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link></li>
+                      <li><Link to="/admin/products" onClick={() => setMobileMenuOpen(false)}>Products</Link></li>
+                      <li><Link to="/admin/orders" onClick={() => setMobileMenuOpen(false)}>Orders</Link></li>
+                      <li><Link to="/admin/offers" onClick={() => setMobileMenuOpen(false)}>Offers</Link></li>
+                      <li><Link to="/admin/advertisements" onClick={() => setMobileMenuOpen(false)}>Ads</Link></li>
                     </>
                   ) : (
                     <>
-                      <li><Link to="/">Home</Link></li>
-                      <li><Link to="/products">Catalog</Link></li>
+                      <li><Link to="/" onClick={() => setMobileMenuOpen(false)}>Home</Link></li>
+                      <li><Link to="/products" onClick={() => setMobileMenuOpen(false)}>Catalog</Link></li>
                       {user && user.role === 'customer' && (
-                        <li><Link to="/orders">My Orders</Link></li>
+                        <li><Link to="/orders" onClick={() => setMobileMenuOpen(false)}>My Orders</Link></li>
                       )}
-                      <li>
-                        <a
-                          href="https://github.com/yogesh45-debug/electricstore"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                        >
-                          <GitHubIcon size={18} />
-                          <span>GitHub</span>
-                        </a>
-                      </li>
                       <li ref={searchMobileRef} style={{ padding: '8px 16px', position: 'relative' }}>
                         <form
                           onSubmit={(e) => {
@@ -470,40 +466,18 @@ const LayoutWrapper = () => {
                 </ul>
               ) : (
                 // Customer/Public navigation links
-                <ul className="nav-links">
-                  <li><Link to="/" className="nav-link">Home</Link></li>
-                  <li><Link to="/products" className="nav-link">Catalog</Link></li>
-                  {user && user.role === 'customer' && (
-                    <li><Link to="/orders" className="nav-link">My Orders</Link></li>
-                  )}
-                </ul>
+                !isLoginPage && (
+                  <ul className="nav-links">
+                    <li><Link to="/" className="nav-link">Home</Link></li>
+                    <li><Link to="/products" className="nav-link">Catalog</Link></li>
+                    {user && user.role === 'customer' && (
+                      <li><Link to="/orders" className="nav-link">My Orders</Link></li>
+                    )}
+                  </ul>
+                )
               )}
 
               <div className="nav-buttons">
-                {/* GitHub Repo Link */}
-                <a
-                  href="https://github.com/yogesh45-debug/electricstore"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="GitHub Repository"
-                  aria-label="GitHub Repository"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '8px',
-                    color: 'inherit',
-                    textDecoration: 'none',
-                    borderRadius: '8px',
-                    opacity: 0.85,
-                    transition: 'opacity 0.2s, transform 0.2s'
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.transform = 'scale(1.1)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.opacity = '0.85'; e.currentTarget.style.transform = 'scale(1)'; }}
-                >
-                  <GitHubIcon size={20} />
-                </a>
-
                 {/* Dark Mode Toggle */}
                 <button
                   id="dark-mode-toggle"
@@ -515,8 +489,8 @@ const LayoutWrapper = () => {
                   {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
                 </button>
 
-                {(!user || user.role === 'customer') && (
-                  <Link to="/cart" style={{ position: 'relative', display: 'flex', alignItems: 'center', padding: '8px', marginRight: '10px' }} title="Cart">
+                {!isLoginPage && (!user || user.role === 'customer') && (
+                  <Link to="/cart" className="nav-cart-link" style={{ position: 'relative', display: 'flex', alignItems: 'center', padding: '6px' }} title="Cart">
                     <CartIcon size={20} />
                     {cartCount > 0 && (
                       <span style={{
@@ -579,9 +553,11 @@ const LayoutWrapper = () => {
                     )}
                   </div>
                 ) : (
-                  <Link to="/login" className="btn btn-primary btn-sm">
-                    Log In
-                  </Link>
+                  !isLoginPage && (
+                    <Link to="/login" className="btn btn-primary btn-sm">
+                      Log In
+                    </Link>
+                  )
                 )}
               </div>
             </nav>
@@ -589,7 +565,37 @@ const LayoutWrapper = () => {
         </header>
       )}
 
-      <main className="main-content" style={{ padding: isAdminPage ? 0 : '40px 20px' }}>
+      {isLoginPage && (
+        <button
+          id="dark-mode-toggle"
+          className="dark-mode-toggle"
+          onClick={toggleDarkMode}
+          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          aria-label="Toggle dark mode"
+          style={{
+            position: 'fixed',
+            top: '20px',
+            right: '24px',
+            zIndex: 100,
+            background: isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '50%',
+            width: '40px',
+            height: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+            color: 'var(--text-primary)'
+          }}
+        >
+          {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+        </button>
+      )}
+
+      <main className="main-content" style={{ padding: (isAdminPage || isLoginPage) ? 0 : undefined }}>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
@@ -621,16 +627,19 @@ const LayoutWrapper = () => {
         </Routes>
       </main>
 
-      {!isAdminPage && (
+      {!isAdminPage && !isLoginPage && (
         <footer className="main-footer">
           <div className="footer-container">
             <div>
-              <h3 className="footer-logo" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <LogoIcon size={26} />
-                <span>ElectroStore</span>
-              </h3>
-              <p style={{ maxWidth: '300px', fontSize: '13px' }}>
-                Your premium destination for high-performance consumer electronics.
+              <div style={{ marginBottom: '14px' }}>
+                <img
+                  src="/logo-dark.png"
+                  alt="ElectroStore"
+                  className="brand-footer-logo"
+                />
+              </div>
+              <p style={{ maxWidth: '300px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                Your Electronics, Our Priority. Premium destination for high-performance consumer electronics.
               </p>
             </div>
 
@@ -649,35 +658,6 @@ const LayoutWrapper = () => {
                   <li><Link to="/orders">Track Order</Link></li>
                   <li><Link to="/cart">My Cart</Link></li>
                   <li><Link to="/admin/login">Admin Portal</Link></li>
-                </ul>
-              </div>
-              <div className="footer-links-group">
-                <h4>GitHub</h4>
-                <ul>
-                  <li>
-                    <a
-                      href="https://github.com/yogesh45-debug/electricstore"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'inherit', textDecoration: 'none' }}
-                      onMouseEnter={e => e.currentTarget.style.color = 'var(--primary-accent)'}
-                      onMouseLeave={e => e.currentTarget.style.color = 'inherit'}
-                    >
-                      <GitHubIcon size={15} /> Repo
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/yogesh45-debug/electricstore/issues"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'inherit', textDecoration: 'none' }}
-                      onMouseEnter={e => e.currentTarget.style.color = 'var(--primary-accent)'}
-                      onMouseLeave={e => e.currentTarget.style.color = 'inherit'}
-                    >
-                      Issues
-                    </a>
-                  </li>
                 </ul>
               </div>
             </div>

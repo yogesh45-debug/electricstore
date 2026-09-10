@@ -118,7 +118,7 @@ const AdminOrders = () => {
                 </div>
 
                 {/* Main section: Address and Items */}
-                <div className="grid-2" style={{ gridTemplateColumns: '1.2fr 0.8fr', gap: '20px' }}>
+                <div className="modal-grid-2" style={{ gap: '20px' }}>
                   <div>
                     <h4 style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>ITEMS PURCHASED</h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
