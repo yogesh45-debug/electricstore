@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const rawBaseURL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : 'https://electricstore-1.onrender.com/api');
+
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : 'https://electricstore-1.onrender.com/api'),
+  baseURL: rawBaseURL.replace(/\/+$/, ''),
   headers: {
     'Content-Type': 'application/json',
   },

@@ -167,7 +167,7 @@ const LayoutWrapper = () => {
       {!isAdminPage && !isLoginPage && (
         <header className="main-header" style={{ backgroundColor: showAdminHeader ? '#0B132B' : 'var(--header-bg)' }}>
           <div className="header-container" style={{ position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="header-left-group" style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flexShrink: 0 }}>
               {/* Hamburger menu button for mobile */}
               {!isLoginPage && (
                 <button
@@ -454,7 +454,7 @@ const LayoutWrapper = () => {
               </div>
             )}
 
-            <nav className="header-nav">
+            <nav className="header-nav" style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
               {user && user.role === 'admin' ? (
                 // Admin navigation links
                 <ul className="nav-links">

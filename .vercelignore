@@ -1,0 +1,7 @@
+# Ignore backend, python virtual environments, and non-frontend files from Vercel deployments
+backend/
+.venv/
+instance/
+Procfile
+render.yaml
+schema.sql

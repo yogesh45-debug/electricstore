@@ -207,7 +207,7 @@ const ProductDetail = () => {
   const discountPrice = product.price * (1 - product.discount_percent / 100);
 
   return (
-    <div className="animated-fade">
+    <div className="animated-fade" style={{ width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <div style={{ marginBottom: '20px' }}>
         <Link to="/products" style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
           &larr; Back to Catalog
@@ -216,7 +216,7 @@ const ProductDetail = () => {
 
       <div className="product-detail-grid">
         {/* Left: Product Image & Gallery */}
-        <div className="product-detail-left" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="product-detail-left" style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0, maxWidth: '100%' }}>
           <div className="card" style={{
             padding: '16px',
             backgroundColor: '#F8FAFC',
@@ -224,7 +224,10 @@ const ProductDetail = () => {
             justifyContent: 'center',
             position: 'relative',
             border: '1px solid var(--border-color)',
-            borderRadius: '8px'
+            borderRadius: '8px',
+            minWidth: 0,
+            maxWidth: '100%',
+            boxSizing: 'border-box'
           }}>
             {/* Zoom Icon */}
             <div 
@@ -245,13 +248,13 @@ const ProductDetail = () => {
               src={selectedImage || 'https://via.placeholder.com/500x400'}
               alt={product.name}
               onClick={() => setLightboxImage(selectedImage || product?.image_url)}
-              style={{ width: '100%', maxHeight: 'min(450px, 50vh)', objectFit: 'contain', borderRadius: '8px', transition: 'all 0.3s ease', cursor: 'zoom-in' }}
+              style={{ width: '100%', maxWidth: '100%', maxHeight: 'min(450px, 50vh)', objectFit: 'contain', borderRadius: '8px', transition: 'all 0.3s ease', cursor: 'zoom-in' }}
             />
           </div>
 
           {/* Thumbnails Gallery */}
-          <div>
-            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
+            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap', maxWidth: '100%' }}>
               {galleryImages.map((imgUrl, index) => (
                 <div
                   key={index}
@@ -314,7 +317,7 @@ const ProductDetail = () => {
         </div>
 
         {/* Right: Product Meta & Purchase */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0, maxWidth: '100%' }}>
           <div>
             <span className="product-brand" style={{ fontSize: '13px' }}>{product.brand}</span>
             <h1 style={{ fontSize: 'clamp(20px, 4vw, 32px)', marginBottom: '8px', lineHeight: '1.2' }}>{product.name}</h1>
@@ -475,6 +478,7 @@ const ProductDetail = () => {
               flexDirection: 'column',
               gap: '12px',
               maxWidth: '100%',
+              minWidth: 0,
               boxSizing: 'border-box',
               overflow: 'hidden'
             }}>
@@ -488,6 +492,7 @@ const ProductDetail = () => {
                 paddingBottom: '8px',
                 maxWidth: '100%',
                 width: '100%',
+                minWidth: 0,
                 boxSizing: 'border-box',
                 WebkitOverflowScrolling: 'touch'
               }}>

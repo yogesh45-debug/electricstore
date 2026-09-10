@@ -133,14 +133,14 @@ body {
 html {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   font-family: var(--font-body);
   background-color: var(--bg-color);
@@ -154,7 +154,12 @@ body {
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Ensure all layout containers and flex items shrink properly */
+div, section, article, main, header, footer, nav, aside {
+  min-width: 0;
 }
 
 img, video, canvas, svg {
@@ -186,7 +191,7 @@ input:focus, select:focus, textarea:focus {
   min-height: 100vh;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -196,6 +201,8 @@ input:focus, select:focus, textarea:focus {
   max-width: var(--max-width);
   width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 @media (max-width: 1024px) {
@@ -738,6 +745,21 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--border-color);
   padding: 24px;
   box-shadow: var(--shadow-sm);
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .card {
+    padding: 12px;
+  }
 }
 
 /* Forms */
@@ -908,6 +930,13 @@ h1, h2, h3, h4, h5, h6 {
   gap: 40px;
 }
 
+@media (max-width: 600px) {
+  .footer-links {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
 .footer-links-group h4 {
   color: #FFFFFF;
   font-size: 14px;
@@ -953,7 +982,24 @@ h1, h2, h3, h4, h5, h6 {
   grid-template-columns: 1fr;
   gap: 30px;
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
+
+.product-detail-left,
+.product-detail-grid > div {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .product-detail-grid {
+    gap: 20px;
+  }
+}
+
 @media (min-width: 992px) {
   .product-detail-grid {
     grid-template-columns: 1fr 1.2fr;
@@ -1098,8 +1144,7 @@ h1, h2, h3, h4, h5, h6 {
     display: none !important; /* Keep profile avatar clickable */
   }
   .admin-badge-pill {
-    font-size: 9px !important;
-    padding: 2px 6px !important;
+    display: none !important;
   }
   .brand-logo-img {
     height: 34px !important;
@@ -1455,7 +1500,7 @@ html, body {
   gap: 16px;
   align-items: flex-end;
 }
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .purchase-action-row {
     flex-direction: column;
     align-items: stretch;
