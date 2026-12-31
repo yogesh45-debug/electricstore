@@ -56,7 +56,7 @@ const AdminAdvertisements = () => {
     }
     loadAds();
     loadProducts();
-  }, [user]);
+  }, [user, navigate]);
 
   const openCreateModal = () => {
     setEditingAd(null);

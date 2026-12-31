@@ -55,11 +55,12 @@ def add_to_cart():
         return jsonify({'error': 'Product ID required.'}), 400
         
     try:
+        product_id = int(product_id)
         quantity = int(quantity)
         if quantity <= 0:
             return jsonify({'error': 'Quantity must be greater than 0.'}), 400
-    except ValueError:
-        return jsonify({'error': 'Quantity must be an integer.'}), 400
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Product ID and quantity must be integers.'}), 400
         
     product = Product.query.get(product_id)
     if not product:

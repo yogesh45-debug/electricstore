@@ -40,18 +40,19 @@ def create_app():
         try:
             db.create_all()
             
-            # Check if about_item column exists in products table, and if not, add it
+            # Ensure newer columns exist on existing products tables
             engine = db.engine
             from sqlalchemy import inspect
             inspector = inspect(engine)
             columns = [c['name'] for c in inspector.get_columns('products')]
-            if 'about_item' not in columns:
-                with db.engine.connect() as conn:
+            with db.engine.connect() as conn:
+                if 'about_item' not in columns:
                     conn.execute(db.text("ALTER TABLE products ADD COLUMN about_item TEXT"))
-                    conn.commit()
+                if 'gallery_images' not in columns:
+                    conn.execute(db.text("ALTER TABLE products ADD COLUMN gallery_images JSON"))
+                conn.commit()
             
             # Set default about_item for existing products
-            from models import Product
             products_without_about = Product.query.filter(
                 (Product.about_item == None) | (Product.about_item == '')
             ).all()

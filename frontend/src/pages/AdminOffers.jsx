@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
@@ -23,7 +23,7 @@ const AdminOffers = () => {
     is_active: true
   });
 
-  const loadOffers = async () => {
+  const loadOffers = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -35,7 +35,7 @@ const AdminOffers = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -43,7 +43,7 @@ const AdminOffers = () => {
       return;
     }
     loadOffers();
-  }, [user]);
+  }, [user, navigate, loadOffers]);
 
   const openCreateModal = () => {
     setEditingOffer(null);
@@ -247,6 +247,25 @@ const AdminOffers = () => {
                   placeholder="e.g. 10% Instant Discount up to ₹1,500"
                   value={formData.offer_text} onChange={handleFormChange}
                 />
+              </div>
+
+              <div className="modal-grid-2">
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ color: 'var(--text-primary)' }}>Min. Purchase (₹)</label>
+                  <input
+                    type="number" min="0" step="0.01" className="form-control" name="min_purchase"
+                    placeholder="e.g. 5000"
+                    value={formData.min_purchase} onChange={handleFormChange}
+                  />
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ color: 'var(--text-primary)' }}>Discount Value (₹) *</label>
+                  <input
+                    type="number" min="1" step="0.01" className="form-control" name="discount_value" required
+                    placeholder="e.g. 1500"
+                    value={formData.discount_value} onChange={handleFormChange}
+                  />
+                </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>

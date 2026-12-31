@@ -73,6 +73,23 @@ body {
   border-color: var(--border-color);
   color: var(--text-primary);
 }
+:root[data-theme="dark"] .admin-panel-light .card {
+  background-color: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #1E293B;
+}
+:root[data-theme="dark"] .admin-panel-light input,
+:root[data-theme="dark"] .admin-panel-light textarea,
+:root[data-theme="dark"] .admin-panel-light select {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  border-color: #E2E8F0;
+}
+:root[data-theme="dark"] .admin-panel-light .btn-secondary {
+  background-color: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #1E293B;
+}
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] select {

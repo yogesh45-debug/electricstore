@@ -39,6 +39,28 @@ def _process_payment(payment_method, amount):
     else:
         return 'failed'
 
+VALID_COUPONS = {
+    'SAVE10': {'type': 'percent', 'value': 10},
+    'SAVE20': {'type': 'percent', 'value': 20},
+    'FLAT500': {'type': 'flat', 'value': 500},
+    'FREESHIP': {'type': 'freeship', 'value': 0},
+}
+
+def _calculate_coupon_discount(coupon_code, subtotal):
+    if not coupon_code:
+        return 0.0, None
+    code = str(coupon_code).strip().upper()
+    if not code:
+        return 0.0, None
+    coupon = VALID_COUPONS.get(code)
+    if not coupon:
+        return 0.0, f'Invalid coupon code "{code}".'
+    if coupon['type'] == 'percent':
+        return (subtotal * coupon['value']) / 100.0, None
+    if coupon['type'] == 'flat':
+        return min(float(coupon['value']), subtotal), None
+    return 0.0, None
+
 @orders_bp.route('', methods=['POST'])
 @customer_required
 def create_order():
@@ -46,8 +68,9 @@ def create_order():
     user_id = identity.get('id')
     
     data = request.get_json() or {}
-    shipping_address = data.get('shipping_address')
+    shipping_address = (data.get('shipping_address') or '').strip()
     payment_method = data.get('payment_method')
+    coupon_code = data.get('coupon_code')
     
     if not shipping_address or not payment_method:
         return jsonify({'error': 'Shipping address and payment method are required.'}), 400
@@ -80,6 +103,12 @@ def create_order():
         
         total_amount += final_unit_price * item.quantity
         items_to_snapshot.append((product, item.quantity, final_unit_price))
+
+    # Apply coupon discount if provided
+    discount_amount, coupon_error = _calculate_coupon_discount(coupon_code, total_amount)
+    if coupon_error:
+        return jsonify({'error': coupon_error}), 400
+    total_amount = round(max(0.0, total_amount - discount_amount), 2)
         
     # Process payment
     payment_status = _process_payment(payment_method, total_amount)

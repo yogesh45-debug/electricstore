@@ -14,8 +14,7 @@ import {
   ProductsIcon,
   OrdersIcon,
   OffersIcon,
-  AdsIcon,
-  LogoIcon
+  AdsIcon
 } from './components/Icons';
 
 // Pages imports

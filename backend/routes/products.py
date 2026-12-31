@@ -171,8 +171,12 @@ def create_product():
         price = float(price)
         stock = int(stock)
         category_id = int(category_id)
-    except ValueError:
-        return jsonify({'error': 'Price, stock, and category_id must be valid numbers.'}), 400
+        discount_percent = int(discount_percent) if discount_percent is not None else 0
+        rating = float(rating) if rating is not None else 0.0
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Price, stock, discount, rating, and category_id must be valid numbers.'}), 400
+    if price < 0 or stock < 0 or not (0 <= discount_percent <= 100) or not (0.0 <= rating <= 5.0):
+        return jsonify({'error': 'Invalid numeric range for price, stock, discount (0-100), or rating (0-5).'}), 400
         
     category = Category.query.get(category_id)
     if not category:
@@ -215,15 +219,27 @@ def update_product(product_id):
         product.description = data['description']
     if 'price' in data:
         try:
-            product.price = float(data['price'])
-        except ValueError:
+            price = float(data['price'])
+            if price < 0:
+                return jsonify({'error': 'Price cannot be negative.'}), 400
+            product.price = price
+        except (ValueError, TypeError):
             return jsonify({'error': 'Price must be a valid decimal number.'}), 400
     if 'discount_percent' in data:
-        product.discount_percent = int(data['discount_percent'])
+        try:
+            discount = int(data['discount_percent']) if data['discount_percent'] is not None else 0
+            if not (0 <= discount <= 100):
+                return jsonify({'error': 'Discount percent must be between 0 and 100.'}), 400
+            product.discount_percent = discount
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Discount percent must be an integer.'}), 400
     if 'stock' in data:
         try:
-            product.stock = int(data['stock'])
-        except ValueError:
+            stock = int(data['stock'])
+            if stock < 0:
+                return jsonify({'error': 'Stock cannot be negative.'}), 400
+            product.stock = stock
+        except (ValueError, TypeError):
             return jsonify({'error': 'Stock must be an integer.'}), 400
     if 'image_url' in data:
         product.image_url = data['image_url']
@@ -234,12 +250,22 @@ def update_product(product_id):
     if 'about_item' in data:
         product.about_item = data['about_item']
     if 'rating' in data:
-        product.rating = float(data['rating'])
+        try:
+            rating = float(data['rating']) if data['rating'] is not None else 0.0
+            if not (0.0 <= rating <= 5.0):
+                return jsonify({'error': 'Rating must be between 0 and 5.'}), 400
+            product.rating = rating
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Rating must be a valid number.'}), 400
     if 'category_id' in data:
-        category = Category.query.get(data['category_id'])
+        try:
+            category_id = int(data['category_id'])
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Category ID must be an integer.'}), 400
+        category = Category.query.get(category_id)
         if not category:
             return jsonify({'error': 'Invalid category ID.'}), 400
-        product.category_id = data['category_id']
+        product.category_id = category_id
         
     db.session.commit()
     return jsonify(product.to_dict()), 200

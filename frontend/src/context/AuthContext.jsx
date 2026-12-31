@@ -1,11 +1,12 @@
 import React, { createContext, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { authAPI } from '../services/api';
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [customerUser, setCustomerUser] = useState(null);
   const [adminUser, setAdminUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,22 +84,25 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    const isAdminPath = window.location.pathname.startsWith('/admin');
-    
-    localStorage.removeItem('electrostore_customer_token');
-    localStorage.removeItem('electrostore_admin_token');
-    setCustomerUser(null);
-    setAdminUser(null);
+    const onAdminPath = location.pathname.startsWith('/admin');
 
-    if (isAdminPath) {
+    if (onAdminPath) {
+      localStorage.removeItem('electrostore_admin_token');
+      setAdminUser(null);
+      navigate('/admin/login');
+    } else if (!customerUser && adminUser) {
+      localStorage.removeItem('electrostore_admin_token');
+      setAdminUser(null);
       navigate('/admin/login');
     } else {
+      localStorage.removeItem('electrostore_customer_token');
+      setCustomerUser(null);
       navigate('/login');
     }
   };
 
   // Determine active user based on current route
-  const isAdminPath = window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login';
+  const isAdminPath = location.pathname.startsWith('/admin') && location.pathname !== '/admin/login';
   const user = isAdminPath ? adminUser : (customerUser || adminUser);
 
   return (

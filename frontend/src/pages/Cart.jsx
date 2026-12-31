@@ -1,10 +1,9 @@
 import React, { useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
 
 const Cart = () => {
-  const navigate = useNavigate();
   const { cart, loading, updateQuantity, removeFromCart } = useContext(CartContext);
   const { user } = useContext(AuthContext);
 
@@ -27,6 +26,18 @@ const Cart = () => {
           Please log in to view or manage your shopping cart.
         </p>
         <Link to="/login" className="btn btn-primary">Log In to Account</Link>
+      </div>
+    );
+  }
+
+  if (user.role !== 'customer') {
+    return (
+      <div className="card animated-fade" style={{ textAlign: 'center', padding: '60px' }}>
+        <h2>Shopping Cart Unavailable</h2>
+        <p style={{ color: 'var(--text-secondary)', margin: '16px 0 24px' }}>
+          Admin accounts cannot place customer orders. Go back to the Admin Control Panel or sign in as a customer.
+        </p>
+        <Link to="/admin" className="btn btn-primary">Go to Admin Panel</Link>
       </div>
     );
   }

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
@@ -12,7 +12,7 @@ const AdminOrders = () => {
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -24,7 +24,7 @@ const AdminOrders = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -32,7 +32,7 @@ const AdminOrders = () => {
       return;
     }
     loadOrders();
-  }, [user, statusFilter]);
+  }, [user, navigate, loadOrders]);
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
@@ -165,7 +165,7 @@ const AdminOrders = () => {
                       className="form-control" 
                       style={{
                         width: '130px', padding: '6px', fontSize: '13px', fontWeight: 600,
-                        backgroundColor: '#FFFFFF', color: getStatusColor(order.status),
+                        backgroundColor: 'var(--surface-color)', color: getStatusColor(order.status),
                         borderColor: getStatusColor(order.status)
                       }}
                       value={order.status}

@@ -32,7 +32,9 @@ CREATE TABLE IF NOT EXISTS products (
     discount_percent INT DEFAULT 0,
     stock INT NOT NULL DEFAULT 0,
     image_url TEXT,
+    gallery_images JSON,
     specs JSON,
+    about_item TEXT,
     rating DECIMAL(2,1) DEFAULT 0.0,
     category_id INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -96,6 +98,18 @@ CREATE TABLE IF NOT EXISTS advertisements (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 9. Reviews Table
+CREATE TABLE IF NOT EXISTS reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    user_id INT NOT NULL,
+    rating INT NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- Seed Categories
 INSERT INTO categories (id, name, slug) VALUES 
@@ -143,7 +157,7 @@ ON DUPLICATE KEY UPDATE name=name;
 INSERT INTO bank_offers (id, bank_name, offer_text, min_purchase, discount_value, is_active) VALUES
 (1, 'HDFC Bank', '10% Instant Discount on HDFC Credit Cards', 5000.00, 1500.00, 1),
 (2, 'ICICI Bank', '5% Cashback on ICICI Debit Cards', 3000.00, 500.00, 1),
-(3, 'SBI Card', 'Flat $100 Off on SBI Credit Card EMI', 10000.00, 1000.00, 1)
+(3, 'SBI Card', 'Flat ₹1,000 Off on SBI Credit Card EMI', 10000.00, 1000.00, 1)
 ON DUPLICATE KEY UPDATE bank_name=bank_name;
 
 -- Seed Advertisements

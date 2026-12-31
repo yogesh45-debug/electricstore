@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { adminAPI, productAPI } from '../services/api';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { productAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
 const AdminProducts = () => {
@@ -35,18 +35,17 @@ const AdminProducts = () => {
     gallery_images: [''], // Dynamic array of alternate image URLs
     category_id: '',
     specs: '{}', // String JSON
+    about_item: '',
     rating: 4.5
   });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const catRes = await productAPI.categories();
       setCategories(catRes.data);
-      if (catRes.data.length > 0 && !formData.category_id) {
-        setFormData(prev => ({ ...prev, category_id: catRes.data[0].id }));
-      }
+      setFormData(prev => prev.category_id || catRes.data.length === 0 ? prev : ({ ...prev, category_id: catRes.data[0].id }));
 
       const prodRes = await productAPI.list({ page, per_page: 10, sort: 'id_asc', search: searchFilter });
       setProducts(prodRes.data.products);
@@ -57,7 +56,7 @@ const AdminProducts = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, searchFilter]);
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -65,7 +64,7 @@ const AdminProducts = () => {
       return;
     }
     loadData();
-  }, [user, page, searchFilter]);
+  }, [user, navigate, loadData]);
 
   const openCreateModal = () => {
     setEditingProduct(null);
@@ -139,20 +138,16 @@ const AdminProducts = () => {
     e.preventDefault();
     setError('');
 
-    // Parse specs JSON
+    // Parse specs JSON safely
     let parsedSpecs = {};
     try {
       const cleanSpecs = (formData.specs || '').trim();
-      if (!cleanSpecs.startsWith('{') || !cleanSpecs.endsWith('}')) {
-        throw new Error("JSON must start with '{' and end with '}'");
-      }
-      // Use Function constructor for robust and forgiving parsing (handles single quotes, unquoted keys, trailing commas)
-      parsedSpecs = Function(`return (${cleanSpecs})`)();
+      parsedSpecs = JSON.parse(cleanSpecs);
       if (typeof parsedSpecs !== 'object' || parsedSpecs === null || Array.isArray(parsedSpecs)) {
-        throw new Error("Must be a key-value object");
+        throw new Error("Must be a key-value JSON object");
       }
     } catch (err) {
-      setError(`Invalid Specs format: ${err.message}. Ensure it is a valid key-value object (e.g. {"RAM": "8GB"}).`);
+      setError(`Invalid Specs JSON: ${err.message}. Use double quotes, e.g. {"RAM": "8GB"}.`);
       return;
     }
 
@@ -165,14 +160,14 @@ const AdminProducts = () => {
       brand: formData.brand,
       description: formData.description,
       price: parseFloat(formData.price),
-      discount_percent: parseInt(formData.discount_percent),
-      stock: parseInt(formData.stock),
+      discount_percent: parseInt(formData.discount_percent, 10) || 0,
+      stock: parseInt(formData.stock, 10) || 0,
       image_url: formData.image_url,
       gallery_images: alts,
-      category_id: parseInt(formData.category_id),
+      category_id: parseInt(formData.category_id, 10),
       specs: parsedSpecs,
       about_item: formData.about_item,
-      rating: parseFloat(formData.rating || 4.5)
+      rating: parseFloat(formData.rating) || 0
     };
 
     try {
@@ -485,7 +480,7 @@ const AdminProducts = () => {
               </div>
 
               {/* Gallery Image URLs (dynamic alternate images) */}
-              <div style={{ border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--radius-sm)', backgroundColor: '#F8FAFC' }}>
+              <div style={{ border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-color)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <h4 style={{ fontSize: '13px', margin: 0, color: 'var(--text-primary)', fontWeight: 600 }}>
                     Gallery Alternate Image URLs (Optional)

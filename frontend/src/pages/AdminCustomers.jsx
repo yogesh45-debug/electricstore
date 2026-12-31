@@ -33,7 +33,7 @@ const AdminCustomers = () => {
       return;
     }
     loadCustomers();
-  }, [user]);
+  }, [user, navigate]);
 
   // Filter customers by search query
   const filteredCustomers = customers.filter(c => {

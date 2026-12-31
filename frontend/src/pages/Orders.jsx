@@ -206,22 +206,15 @@ const TrackingModal = ({ order, onClose }) => {
       return 'disabled';
     }
 
-    const statusMap = {
-      'placed': 1,
-      'shipped': 2,
-      'delivered': 3
-    };
+    // 4 steps: 0=placed, 1=processed, 2=shipped, 3=delivered
+    const completedThrough = {
+      placed: 0,
+      shipped: 2,
+      delivered: 3
+    }[order.status] ?? 0;
 
-    const currentLevel = statusMap[order.status] || 1;
-
-    let stepLevel = index + 1;
-    if (stepKey === 'processed') stepLevel = 1.5; // Processed is between Placed and Shipped
-
-    if (currentLevel >= stepLevel) {
-      return 'completed';
-    } else if (Math.ceil(currentLevel) === index) {
-      return 'active';
-    }
+    if (index <= completedThrough) return 'completed';
+    if (index === completedThrough + 1) return 'active';
     return 'pending';
   };
 
@@ -285,7 +278,7 @@ const TrackingModal = ({ order, onClose }) => {
               position: 'absolute',
               left: '28px',
               top: '16px',
-              height: order.status === 'delivered' ? 'calc(100% - 32px)' : order.status === 'shipped' ? '66%' : '33%',
+              height: order.status === 'delivered' ? 'calc(100% - 32px)' : order.status === 'shipped' ? '66%' : '0%',
               width: '2px',
               backgroundColor: 'var(--color-success)',
               zIndex: 1,
@@ -406,7 +399,7 @@ const Orders = () => {
       }
     };
     fetchOrders();
-  }, [user]);
+  }, [user, navigate]);
 
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm("Are you sure you want to cancel this order? This will release reserved stock levels.")) {
@@ -414,7 +407,7 @@ const Orders = () => {
     }
     
     try {
-      const response = await orderAPI.cancel(orderId);
+      await orderAPI.cancel(orderId);
       setOrders(orders.map(o => o.id === orderId ? { ...o, status: 'cancelled' } : o));
       alert("Order cancelled successfully!");
     } catch (err) {

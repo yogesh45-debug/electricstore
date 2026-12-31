@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
 import { orderAPI } from '../services/api';
@@ -69,7 +69,7 @@ const CardPreview = ({ number, name, expiry }) => {
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cart, clearCartState } = useContext(CartContext);
+  const { cart, loading: cartLoading, clearCartState } = useContext(CartContext);
   const { user } = useContext(AuthContext);
 
   const [shippingAddress, setShippingAddress] = useState('');
@@ -114,10 +114,10 @@ const Checkout = () => {
 
   // Prevent routing access if cart empty
   useEffect(() => {
-    if (!loading && !orderPlaced && cart.items.length === 0) {
+    if (!loading && !cartLoading && !orderPlaced && cart.items.length === 0) {
       navigate('/cart');
     }
-  }, [cart, loading, orderPlaced]);
+  }, [cart, loading, cartLoading, orderPlaced, navigate]);
 
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, label, discount }
@@ -191,7 +191,8 @@ const Checkout = () => {
     try {
       const response = await orderAPI.create({
         shipping_address: shippingAddress,
-        payment_method: paymentMethod
+        payment_method: paymentMethod,
+        coupon_code: appliedCoupon ? appliedCoupon.code : undefined
       });
       
       // Successfully created order!
@@ -248,7 +249,7 @@ const Checkout = () => {
               <label style={{
                 display: 'flex', gap: '12px', alignItems: 'center', padding: '12px',
                 border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer',
-                backgroundColor: paymentMethod === 'Card' ? '#EFF6FF' : '#FFFFFF',
+                backgroundColor: paymentMethod === 'Card' ? 'rgba(46, 94, 255, 0.08)' : 'var(--surface-color)',
                 borderColor: paymentMethod === 'Card' ? 'var(--primary-accent)' : 'var(--border-color)'
               }}>
                 <input 
@@ -344,7 +345,7 @@ const Checkout = () => {
               <label style={{
                 display: 'flex', gap: '12px', alignItems: 'center', padding: '12px',
                 border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer',
-                backgroundColor: paymentMethod === 'UPI' ? '#EFF6FF' : '#FFFFFF',
+                backgroundColor: paymentMethod === 'UPI' ? 'rgba(46, 94, 255, 0.08)' : 'var(--surface-color)',
                 borderColor: paymentMethod === 'UPI' ? 'var(--primary-accent)' : 'var(--border-color)'
               }}>
                 <input 
@@ -420,7 +421,7 @@ const Checkout = () => {
               <label style={{
                 display: 'flex', gap: '12px', alignItems: 'center', padding: '12px',
                 border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer',
-                backgroundColor: paymentMethod === 'COD' ? '#EFF6FF' : '#FFFFFF',
+                backgroundColor: paymentMethod === 'COD' ? 'rgba(46, 94, 255, 0.08)' : 'var(--surface-color)',
                 borderColor: paymentMethod === 'COD' ? 'var(--primary-accent)' : 'var(--border-color)'
               }}>
                 <input 

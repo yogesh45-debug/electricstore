@@ -54,7 +54,7 @@ const Register = () => {
       if (user.role === 'admin') navigate('/admin');
       else navigate('/');
     }
-  }, [user]);
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

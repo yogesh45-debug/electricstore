@@ -87,6 +87,14 @@ const ProductDetail = () => {
     : [];
 
   useEffect(() => {
+    setLoading(true);
+    setError('');
+    setReviewsLoading(true);
+    setSuccessMsg('');
+    setReviewSuccessMsg('');
+    setReviewErrorMsg('');
+    setQtyInput(1);
+
     const fetchProductAndOffers = async () => {
       try {
         const response = await productAPI.detail(id);
@@ -219,7 +227,7 @@ const ProductDetail = () => {
         <div className="product-detail-left" style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0, maxWidth: '100%' }}>
           <div className="card" style={{
             padding: '16px',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: 'var(--surface-color)',
             display: 'flex',
             justifyContent: 'center',
             position: 'relative',
@@ -365,12 +373,12 @@ const ProductDetail = () => {
               <div className="purchase-action-row">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label className="form-label" style={{ margin: 0 }}>Qty</label>
-                  <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', height: '45px', backgroundColor: '#FFFFFF' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', height: '45px', backgroundColor: 'var(--bg-color)', color: 'var(--text-primary)' }}>
                     <button
                       type="button"
                       onClick={() => handleQtyChange(parseInt(qtyInput) - 1)}
-                      style={{ border: 'none', background: 'none', width: '35px', height: '100%', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s' }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+                      style={{ border: 'none', background: 'none', color: 'var(--text-primary)', width: '35px', height: '100%', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s' }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--border-color)'}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       disabled={parseInt(qtyInput) <= 1}
                     >
@@ -399,6 +407,8 @@ const ProductDetail = () => {
                       max={product.stock}
                       style={{
                         border: 'none',
+                        backgroundColor: 'transparent',
+                        color: 'var(--text-primary)',
                         width: '50px',
                         height: '100%',
                         textAlign: 'center',
@@ -411,8 +421,8 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       onClick={() => handleQtyChange(parseInt(qtyInput) + 1)}
-                      style={{ border: 'none', background: 'none', width: '35px', height: '100%', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s' }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+                      style={{ border: 'none', background: 'none', color: 'var(--text-primary)', width: '35px', height: '100%', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s' }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--border-color)'}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       disabled={parseInt(qtyInput) >= product.stock}
                     >

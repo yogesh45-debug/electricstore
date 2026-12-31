@@ -112,7 +112,15 @@ const AdminLayout = () => {
   const SIDEBAR_W = sidebarOpen ? 230 : 0;
 
   return (
-    <div style={{ display: 'flex', height: '100vh', backgroundColor: PAGE_BG, fontFamily: 'Inter, sans-serif', overflow: 'hidden', position: 'relative' }}>
+    <div className="admin-panel-light" style={{
+      display: 'flex', height: '100vh', backgroundColor: PAGE_BG, fontFamily: 'Inter, sans-serif', overflow: 'hidden', position: 'relative',
+      // Scope light theme tokens inside the always-light Admin Control Panel
+      '--bg-color': PAGE_BG,
+      '--surface-color': CARD_BG,
+      '--text-primary': TEXT_MAIN,
+      '--text-secondary': TEXT_MUTED,
+      '--border-color': BORDER,
+    }}>
       {/* ═══ SIDEBAR MOBILE OVERLAY BACKDROP ═══ */}
       {isMobile && sidebarOpen && (
         <div 

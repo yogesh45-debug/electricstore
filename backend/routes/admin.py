@@ -32,24 +32,34 @@ def get_stats():
     # Low stock threshold is defined as stock <= 5 units
     low_stock_count = Product.query.filter(Product.stock <= 5).count()
 
-    # Monthly revenue for chart (last 6 months)
+    # Monthly revenue for chart (last 6 calendar months)
     monthly = defaultdict(float)
-    six_months_ago = datetime.utcnow() - timedelta(days=180)
+    now = datetime.utcnow()
+    # Build ordered list of (year, month) for the last 6 calendar months
+    months = []
+    for i in range(5, -1, -1):
+        y = now.year
+        m = now.month - i
+        while m <= 0:
+            m += 12
+            y -= 1
+        months.append((y, m))
+
+    start_date = datetime(months[0][0], months[0][1], 1)
     recent_orders = Order.query.filter(
         Order.status != 'cancelled',
-        Order.created_at >= six_months_ago
+        Order.created_at >= start_date
     ).all()
     for o in recent_orders:
-        key = o.created_at.strftime('%b')
-        monthly[key] += float(o.total_amount)
+        if o.created_at:
+            monthly[(o.created_at.year, o.created_at.month)] += float(o.total_amount)
 
     month_labels = []
     month_values = []
-    for i in range(5, -1, -1):
-        d = datetime.utcnow() - timedelta(days=30 * i)
-        label = d.strftime('%b')
+    for y, m in months:
+        label = datetime(y, m, 1).strftime('%b')
         month_labels.append(label)
-        month_values.append(round(monthly.get(label, 0), 2))
+        month_values.append(round(monthly.get((y, m), 0), 2))
 
     # Order status breakdown
     status_counts = {}
@@ -96,7 +106,30 @@ def update_order_status(order_id):
     valid_statuses = ['placed', 'shipped', 'delivered', 'cancelled']
     if not new_status or new_status not in valid_statuses:
         return jsonify({'error': f'Invalid status. Allowed values: {", ".join(valid_statuses)}'}), 400
-        
+    
+    prev_status = order.status
+    if prev_status != 'cancelled' and new_status == 'cancelled':
+        # Restore product stock when cancelling an active order
+        for item in order.items:
+            if item.product_id:
+                product = Product.query.get(item.product_id)
+                if product:
+                    product.stock += item.quantity
+    elif prev_status == 'cancelled' and new_status != 'cancelled':
+        # Verify and re-deduct stock when restoring a cancelled order
+        for item in order.items:
+            if item.product_id:
+                product = Product.query.get(item.product_id)
+                if product and product.stock < item.quantity:
+                    return jsonify({
+                        'error': f'Insufficient stock to restore "{product.name}". Only {product.stock} left.'
+                    }), 400
+        for item in order.items:
+            if item.product_id:
+                product = Product.query.get(item.product_id)
+                if product:
+                    product.stock -= item.quantity
+
     order.status = new_status
     
     # "when moving a cash-on-delivery order to delivered, also mark payment_status=paid"

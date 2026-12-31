@@ -8,14 +8,16 @@ auth_bp = Blueprint('auth', __name__)
 def register():
     data = request.get_json() or {}
     
-    name = data.get('name')
-    email = data.get('email')
-    password = data.get('password')
-    phone = data.get('phone')
-    address = data.get('address')
+    name = (data.get('name') or '').strip()
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
+    phone = (data.get('phone') or '').strip() or None
+    address = (data.get('address') or '').strip() or None
     
     if not name or not email or not password:
         return jsonify({'error': 'Name, email, and password are required fields.'}), 400
+    if len(password) < 6:
+        return jsonify({'error': 'Password must be at least 6 characters long.'}), 400
         
     if User.query.filter_by(email=email).first():
         return jsonify({'error': 'Email address already registered.'}), 400
@@ -43,8 +45,8 @@ def register():
 @auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json() or {}
-    email = data.get('email')
-    password = data.get('password')
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
     
     if not email or not password:
         return jsonify({'error': 'Email and password are required.'}), 400
@@ -68,8 +70,8 @@ def login():
 @auth_bp.route('/admin/login', methods=['POST'])
 def admin_login():
     data = request.get_json() or {}
-    email = data.get('email')
-    password = data.get('password')
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
     
     if not email or not password:
         return jsonify({'error': 'Email and password are required.'}), 400
@@ -114,17 +116,19 @@ def update_me():
 
     data = request.get_json() or {}
 
-    if 'name' in data and data['name'].strip():
+    if 'name' in data and isinstance(data['name'], str) and data['name'].strip():
         user.name = data['name'].strip()
-    if 'phone' in data:
+    if 'phone' in data and isinstance(data['phone'], str):
         user.phone = data['phone'].strip()
-    if 'address' in data:
+    if 'address' in data and isinstance(data['address'], str):
         user.address = data['address'].strip()
 
     # Optional password change
     current_password = data.get('current_password')
     new_password = data.get('new_password')
     if current_password and new_password:
+        if len(new_password) < 6:
+            return jsonify({'error': 'New password must be at least 6 characters long.'}), 400
         if not user.check_password(current_password):
             return jsonify({'error': 'Current password is incorrect.'}), 400
         user.set_password(new_password)

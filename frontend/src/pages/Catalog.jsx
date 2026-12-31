@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { productAPI } from '../services/api';
 
@@ -46,6 +46,22 @@ const Catalog = () => {
     setOnSaleInput(onSaleFilter);
   }, [searchFilter, minPriceFilter, maxPriceFilter, brandFilter, minRatingFilter, inStockFilter, onSaleFilter]);
 
+  const updateFilters = useCallback((newParams) => {
+    const updated = new URLSearchParams(searchParams);
+    
+    // Always reset to page 1 on filter changes
+    updated.set('page', '1');
+
+    Object.entries(newParams).forEach(([key, val]) => {
+      if (val === null || val === '') {
+        updated.delete(key);
+      } else {
+        updated.set(key, val);
+      }
+    });
+    setSearchParams(updated);
+  }, [searchParams, setSearchParams]);
+
   // Debounced search-as-you-type for the search input
   useEffect(() => {
     if (searchInput === searchFilter) return;
@@ -53,7 +69,7 @@ const Catalog = () => {
       updateFilters({ search: searchInput });
     }, 400);
     return () => clearTimeout(delayDebounceFn);
-  }, [searchInput, searchFilter]);
+  }, [searchInput, searchFilter, updateFilters]);
 
   useEffect(() => {
     const fetchCatalogData = async () => {
@@ -88,23 +104,7 @@ const Catalog = () => {
       }
     };
     fetchCatalogData();
-  }, [searchParams]);
-
-  const updateFilters = (newParams) => {
-    const updated = new URLSearchParams(searchParams);
-    
-    // Always reset to page 1 on filter changes
-    updated.set('page', '1');
-
-    Object.entries(newParams).forEach(([key, val]) => {
-      if (val === null || val === '') {
-        updated.delete(key);
-      } else {
-        updated.set(key, val);
-      }
-    });
-    setSearchParams(updated);
-  };
+  }, [categoryFilter, searchFilter, minPriceFilter, maxPriceFilter, brandFilter, sortFilter, minRatingFilter, inStockFilter, onSaleFilter, pageFilter]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

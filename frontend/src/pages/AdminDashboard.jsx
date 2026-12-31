@@ -4,11 +4,8 @@ import { adminAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
 /* ── Inline Styles / Theme ─────────────────────────────────────────────── */
-const SIDEBAR_BG = '#0B132B';
 const ACCENT = '#6C63FF';
-const ACCENT2 = '#17B8A6';
 const CARD_BG = '#FFFFFF';
-const PAGE_BG = '#F4F6FA';
 const TEXT_MAIN = '#1E293B';
 const TEXT_MUTED = '#64748B';
 const BORDER = '#E2E8F0';
@@ -335,7 +332,7 @@ const AdminDashboard = () => {
                     return (
                       <tr key={order.id} style={{ borderBottom: `1px solid ${BORDER}` }}>
                         <td style={{ padding: '10px 8px 10px 0', fontWeight: 700, color: TEXT_MAIN }}>#{order.id}</td>
-                        <td style={{ padding: '10px 8px 10px 0', color: TEXT_MUTED }}>{order.user_name || '—'}</td>
+                        <td style={{ padding: '10px 8px 10px 0', color: TEXT_MUTED }}>{order.customer_name || '—'}</td>
                         <td style={{ padding: '10px 8px 10px 0', fontWeight: 700, color: TEXT_MAIN, fontFamily: 'JetBrains Mono, monospace' }}>
                           ₹{parseFloat(order.total_amount || 0).toFixed(0)}
                         </td>

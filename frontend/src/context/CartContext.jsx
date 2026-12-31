@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { cartAPI } from '../services/api';
 import { AuthContext } from './AuthContext';
 
@@ -9,7 +9,7 @@ export const CartProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const { user } = useContext(AuthContext);
 
-  const fetchCart = async () => {
+  const fetchCart = useCallback(async () => {
     // Only fetch cart if customer is authenticated
     if (!user || user.role !== 'customer') {
       setCart({ items: [], subtotal: 0 });
@@ -24,11 +24,11 @@ export const CartProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     fetchCart();
-  }, [user]);
+  }, [fetchCart]);
 
   const addToCart = async (productId, qty = 1) => {
     if (!user) throw new Error("Please log in to add items to your cart.");
